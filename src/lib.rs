@@ -40,6 +40,7 @@ pub fn run(config: CleanerConfig) -> Result<()> {
             &chain_reader,
             net::size_source(config.reference_sizes.as_ref(), &config.reference)?,
             net::size_source(config.query_sizes.as_ref(), &config.query)?,
+            config.include_haplotypes,
         )?,
     };
     nets.validate()?;

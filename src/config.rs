@@ -27,6 +27,15 @@ pub struct CleanerConfig {
     /// Ordered query sizes, used when no NET is given.
     #[arg(long, short = 'Q', value_name = "CHROM_SIZES")]
     pub query_sizes: Option<PathBuf>,
+    /// Also net query sequences whose name contains `_hap` or `_alt`, used when
+    /// no NET is given.
+    ///
+    /// `chainNet` leaves them out by default (its `-inclHap`), so their chains
+    /// are never cleaned: right for a haplotype scaffold next to its primary
+    /// chromosome, wrong for an assembly whose every chromosome is named like
+    /// `chr1_hap1`.
+    #[arg(long, short = 'H')]
+    pub include_haplotypes: bool,
     /// Write the NET used for discovery, mainly to inspect a generated one.
     #[arg(long, short = 'N', value_name = "NET", hide = true)]
     pub dump_net: Option<PathBuf>,

@@ -38,15 +38,20 @@ impl NetSource {
     /// Build the cleaner-compatible NET from already parsed chains.
     ///
     /// This is `chainNet -minScore=0` restricted to the reference side, fused
-    /// with `NetFilterNonNested.perl -minScore1 3000`.
+    /// with `NetFilterNonNested.perl -minScore1 3000`; `include_haplotypes` is
+    /// `chainNet -inclHap`.
     pub fn generate(
         chains: &chaintools::Reader<chaintools::Chain>,
         reference_sizes: SizeSource,
         query_sizes: SizeSource,
+        include_haplotypes: bool,
     ) -> Result<Self> {
         // Threads are left unset so section construction runs on the pool this
         // process already installed instead of nesting a second one.
-        let options = ChainNetOptions::chaincleaner_compatible();
+        let options = ChainNetOptions {
+            include_haplotypes,
+            ..ChainNetOptions::chaincleaner_compatible()
+        };
         let generated = ChainNetBuilder::new(options)
             .reference_sizes(reference_sizes)
             .query_sizes(query_sizes)
