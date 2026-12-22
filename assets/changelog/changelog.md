@@ -53,6 +53,16 @@
 </p>
 
 
+## 0.0.4 - 2026-12-22
+
+### Added
+
+- `--include-haplotypes` (`-H`): also net query sequences whose name contains
+  `_hap` or `_alt`, as `chainNet -inclHap` does. The generated NET leaves them
+  out by default, like the original program, so no chain of an assembly with
+  names like `chr1_hap1_hsa1` was ever cleaned. The default is unchanged and
+  output without the flag is byte-identical to 0.0.3.
+
 ## 0.0.3 - 2026-11-20
 
 ### Changed
