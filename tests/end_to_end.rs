@@ -30,6 +30,7 @@ fn config(stem: &str, directory: &Path) -> CleanerConfig {
         net: Some(fixture(&format!("{stem}.net"))),
         reference_sizes: None,
         query_sizes: None,
+        include_haplotypes: false,
         dump_net: None,
         threads: None,
         reference: fixture("reference.fa"),
@@ -224,6 +225,62 @@ fn nets_the_input_chains_when_no_net_is_given() {
     assert!(output_text.contains(" 3\n20\n\n"), "{output_text}");
 
     fs::remove_dir_all(directory).unwrap();
+}
+
+/// Query sequences named `*_hap*` or `*_alt*` stay out of the NET, as with
+/// `chainNet`, so nothing is cleaned; `--include-haplotypes` nets them, and the
+/// result is that of the same chains under a plain name.
+#[test]
+fn include_haplotypes_cleans_haplotype_named_queries() {
+    let root = temporary_directory();
+    let name = fs::read_to_string(fixture("nonet_query.fa"))
+        .unwrap()
+        .lines()
+        .next()
+        .unwrap()[1..]
+        .to_owned();
+    let run = |label: &str, query_name: &str, include_haplotypes: bool| {
+        let directory = root.join(label);
+        fs::create_dir_all(&directory).unwrap();
+        let mut config = config("nonet", &directory);
+        config.net = None;
+        config.reference = fixture("nonet_reference.fa");
+        config.chains = directory.join("in.chain");
+        config.query = directory.join("query.fa");
+        for (from, to) in [
+            (fixture("nonet.chain"), &config.chains),
+            (fixture("nonet_query.fa"), &config.query),
+        ] {
+            let text = fs::read_to_string(from).unwrap();
+            let text = text
+                .replace(&format!(" {name} "), &format!(" {query_name} "))
+                .replace(&format!(">{name}"), &format!(">{query_name}"));
+            fs::write(to, text).unwrap();
+        }
+        config.lr_fold_threshold = 2.5;
+        config.lr_fold_threshold_pairs = 10.0;
+        config.min_broken_chain_score = 10_000.0;
+        config.max_suspect_score = 100_000.0;
+        config.include_haplotypes = include_haplotypes;
+        let (output, bed) = (config.output.clone(), config.removed_bed.clone());
+        chainc::run(config).unwrap();
+        (
+            fs::read_to_string(output)
+                .unwrap()
+                .replace(query_name, &name),
+            fs::read_to_string(bed).unwrap(),
+        )
+    };
+
+    let plain = run("plain", &name, false);
+    assert!(!plain.1.is_empty());
+    assert_eq!(run("plain_flag", &name, true), plain);
+    for haplotype in ["chr1_hap1_hsa1", "chr1_KI270762v1_alt"] {
+        assert_eq!(run("skipped", haplotype, false).1, "");
+        assert_eq!(run("included", haplotype, true), plain);
+    }
+
+    fs::remove_dir_all(root).unwrap();
 }
 
 /// The generated NET must lead to exactly the same result as feeding that same

@@ -115,6 +115,11 @@ files themselves — from the index only for `.2bit` — or from
 As with `chainNet`, the input chains must be sorted by descending score.
 `--dump-net` writes the NET that was used.
 
+Like `chainNet`, the generated NET leaves out query sequences whose name contains
+`_hap` or `_alt`, so their chains are never cleaned. For an assembly that names
+every chromosome like that (`chr1_hap1_hsa1`), nothing would be cleaned at all:
+pass `--include-haplotypes`.
+
 ## Options
 
 | Long | Short | Default | Meaning |
@@ -123,6 +128,7 @@ As with `chainNet`, the input chains must be sorted by descending score.
 | `--net` | `-n` | none | Hierarchical NET; when omitted, chains are netted in memory |
 | `--reference-sizes` | `-R` | sequence order | Ordered reference chromosome sizes for the generated NET |
 | `--query-sizes` | `-Q` | sequence order | Ordered query chromosome sizes for the generated NET |
+| `--include-haplotypes` | `-H` | off | Also net query sequences whose name contains `_hap` or `_alt` (`chainNet -inclHap`) |
 | `--dump-net` | `-N` | none | Write the NET used for discovery (hidden) |
 | `--reference` | `-r` | required | Reference genome, `.2bit`, FASTA, or gzipped FASTA |
 | `--query` | `-q` | required | Query genome, `.2bit`, FASTA, or gzipped FASTA |
